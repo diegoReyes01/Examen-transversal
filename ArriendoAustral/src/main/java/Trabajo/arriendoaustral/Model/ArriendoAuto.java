@@ -18,20 +18,24 @@ public class ArriendoAuto extends Arriendo {
                 , cantidadDias
                 , valorDiario
                 , estado);
+        // Validar cantidad de puertas
+        if (cantidadPuertas <= 0) {
+            throw new IllegalArgumentException(
+                    "La cantidad de puertas debe ser mayor que cero");
+        }
+        if (transmision == null ||
+                (!transmision.equalsIgnoreCase("Manual") &&
+                        !transmision.equalsIgnoreCase("Automatica"))) {
+
+            throw new IllegalArgumentException(
+                    "La transmisión debe ser Manual o Automatica");
+        }
+
         this.cantidadPuertas = cantidadPuertas;
         this.transmision = transmision;
     }
-
-
-
-    //esto va debajo de getter  y los setter
     //la implementacion de la interfaz
     // o mejor dicho la sobreescritura de  metodo
-
-
-    @Override
-        // brandon si vez que aparece rojo es porque aun no se crean los constructores de la clase padre
-        //
     public int calcularTotal() {
         int total = getValorDiario()*getCantidadDias();
         if (transmision.equalsIgnoreCase("Automatica"))
@@ -40,4 +44,33 @@ public class ArriendoAuto extends Arriendo {
         }
         return total;
     }
+
+    public int getCantidadPuertas() {
+        return cantidadPuertas;
+    }
+
+    public void setCantidadPuertas(int cantidadPuertas) {
+        if (cantidadPuertas <= 0) {
+            throw new IllegalArgumentException(
+                    "La cantidad de puertas debe ser mayor que cero");
+        }
+        this.cantidadPuertas = cantidadPuertas;
+    }
+
+    public String getTransmision() {
+        return transmision;
+    }
+
+    public void setTransmision(String transmision) {
+        if (transmision == null ||
+                (!transmision.equalsIgnoreCase("Manual") &&
+                        !transmision.equalsIgnoreCase("Automatica"))) {
+
+            throw new IllegalArgumentException(
+                    "La transmisión debe ser Manual o Automatica");
+        }
+        this.transmision = transmision;
+    }
+
 }
+
