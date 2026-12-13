@@ -15,7 +15,24 @@ public  abstract class Arriendo implements Cotizable{
         this.cantidadDias = cantidadDias;
         this.valorDiario = valorDiario;
         this.estado = estado;
+
+
+        // Validar formato del código
+        if (codigoArriendo == null ||
+                !codigoArriendo.matches("ARR-[0-9]{4}")) {
+            throw new IllegalArgumentException(
+                    "El código debe tener el formato ARR-0001");
+        }
+
+        // Validar estado inicial
+        if (estado == null ||
+                !estado.equalsIgnoreCase("Reservado")) {
+            throw new IllegalArgumentException(
+                    "El estado inicial debe ser Reservado");
+        }
+
     }
+
 
     public String getCodigoArriendo() {
         return codigoArriendo;
