@@ -127,6 +127,11 @@
                         text="Registrar"
                         onAction="#registrar"/>
 
+                <Button fx:id="btnActualizar"
+                        text="Actualizar"
+                        onAction="#actualizar"
+                        disable="true"/>
+
                 <Button fx:id="btnLimpiar"
                         text="Limpiar"
                         onAction="#limpiar"/>
@@ -193,11 +198,11 @@
 
                 <Button fx:id="btnModificar"
                         text="Modificar"
-                        disable="true"/>
+                        onAction="#modificar"/>
 
                 <Button fx:id="btnEliminar"
                         text="Eliminar"
-                        disable="true"/>
+                        onAction="#eliminar"/>
 
             </HBox>
 

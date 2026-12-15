@@ -5,6 +5,8 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 
+import java.util.Optional;
+
 public class ArriendoController {
 
     // Datos del cliente
@@ -29,6 +31,8 @@ public class ArriendoController {
     // Total y búsqueda
     @FXML private Label lblTotal;
     @FXML private TextField txtBuscar;
+    @FXML private Button btnRegistrar;
+    @FXML private Button btnActualizar;
 
     // Tabla y columnas
     @FXML private TableView<Arriendo> tblArriendos;
@@ -45,6 +49,7 @@ public class ArriendoController {
     private final GestionArriendos gestion = new GestionArriendos();
     private int contadorCliente = 1;
     private int contadorArriendo = 1;
+    private Arriendo arriendoEnEdicion = null;
 
     // Inicializar interfaz
     @FXML
@@ -205,6 +210,122 @@ public class ArriendoController {
         }
     }
 
+    // Cargar datos del arriendo seleccionado en el formulario para modificar
+    @FXML
+    private void modificar() {
+        Arriendo arriendo = tblArriendos.getSelectionModel().getSelectedItem();
+
+        if (arriendo == null) {
+            mostrarMensaje(Alert.AlertType.ERROR, "Seleccione un arriendo.");
+            return;
+        }
+
+        arriendoEnEdicion = arriendo;
+
+        // Cargar cliente
+        cmbClienteExistente.setValue(arriendo.getCliente().getCodigoCliente());
+        txtCodigoCliente.setText(arriendo.getCliente().getCodigoCliente());
+        txtNombreCliente.setText(arriendo.getCliente().getNombre());
+        txtNombreCliente.setEditable(false);
+
+        // Cargar datos del arriendo
+        txtCodigoArriendo.setText(arriendo.getCodigoArriendo());
+        txtPatente.setText(arriendo.getPatente());
+        txtCantidadDias.setText(String.valueOf(arriendo.getCantidadDias()));
+        txtValorDiario.setText(String.valueOf(arriendo.getValorDiario()));
+        cmbEstado.setValue(arriendo.getEstado());
+
+        // Cargar datos según el tipo de vehículo
+        if (arriendo instanceof ArriendoAuto) {
+            ArriendoAuto auto = (ArriendoAuto) arriendo;
+            cmbTipoVehiculo.setValue("Auto");
+            generarTipo();
+            txtCantidadPuertas.setText(String.valueOf(auto.getCantidadPuertas()));
+            cmbTransmision.setValue(auto.getTransmision());
+            txtCapacidadCarga.clear();
+            cmbTraccion.setValue(null);
+        } else if (arriendo instanceof ArriendoCamioneta) {
+            ArriendoCamioneta camioneta = (ArriendoCamioneta) arriendo;
+            cmbTipoVehiculo.setValue("Camioneta");
+            generarTipo();
+            txtCapacidadCarga.setText(String.valueOf(camioneta.getCapacidadCarga()));
+            cmbTraccion.setValue(camioneta.getTraccion());
+            txtCantidadPuertas.clear();
+            cmbTransmision.setValue(null);
+        }
+
+        lblTotal.setText("$" + arriendo.calcularTotal());
+
+        btnRegistrar.setDisable(true);
+        btnActualizar.setDisable(false);
+    }
+
+    // Guardar cambios del arriendo en edición
+    @FXML
+    private void actualizar() {
+        if (arriendoEnEdicion == null) {
+            mostrarMensaje(Alert.AlertType.ERROR,
+                    "Seleccione un arriendo y presione Modificar primero.");
+            return;
+        }
+
+        try {
+            Arriendo arriendoActualizado = crearArriendo();
+            arriendoActualizado.setEstado(arriendoEnEdicion.getEstado());
+
+            Cliente cliente = arriendoActualizado.getCliente();
+
+            gestion.actualizarArriendo(arriendoActualizado);
+
+            if (gestion.buscarCliente(cliente.getCodigoCliente()) == null) {
+                gestion.agregarCliente(cliente);
+                cmbClienteExistente.getItems().add(cliente.getCodigoCliente());
+                contadorCliente++;
+            }
+
+            actualizarTabla();
+            limpiar();
+
+            mostrarMensaje(Alert.AlertType.INFORMATION,
+                    "Arriendo actualizado correctamente.");
+
+        } catch (IllegalArgumentException e) {
+            mostrarError(e);
+        }
+    }
+
+    // Eliminar arriendo seleccionado
+    @FXML
+    private void eliminar() {
+        Arriendo arriendo = tblArriendos.getSelectionModel().getSelectedItem();
+
+        if (arriendo == null) {
+            mostrarMensaje(Alert.AlertType.ERROR, "Seleccione un arriendo.");
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar eliminación");
+        confirmacion.setHeaderText(null);
+        confirmacion.setContentText(
+                "¿Está seguro de eliminar el arriendo " + arriendo.getCodigoArriendo() + "?");
+
+        Optional<ButtonType> resultado = confirmacion.showAndWait();
+
+        if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
+            try {
+                gestion.eliminarArriendo(arriendo.getCodigoArriendo());
+                actualizarTabla();
+                limpiar();
+
+                mostrarMensaje(Alert.AlertType.INFORMATION,
+                        "Arriendo eliminado correctamente.");
+            } catch (IllegalArgumentException e) {
+                mostrarError(e);
+            }
+        }
+    }
+
     // Buscar arriendo
     @FXML
     private void buscar() {
@@ -237,6 +358,10 @@ public class ArriendoController {
                 throw new IllegalArgumentException("El arriendo ya fue devuelto.");
             }
 
+            if (arriendo == arriendoEnEdicion) {
+                cmbEstado.setValue(arriendo.getEstado());
+            }
+
             tblArriendos.refresh();
 
         } catch (IllegalArgumentException e) {
@@ -247,6 +372,10 @@ public class ArriendoController {
     // Limpiar formulario y generar códigos
     @FXML
     private void limpiar() {
+        arriendoEnEdicion = null;
+        btnRegistrar.setDisable(false);
+        btnActualizar.setDisable(true);
+
         cmbClienteExistente.setValue("Nuevo cliente");
         generarCliente();
 

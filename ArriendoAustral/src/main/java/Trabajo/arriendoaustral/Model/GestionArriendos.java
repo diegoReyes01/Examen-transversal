@@ -116,6 +116,81 @@ public class GestionArriendos {
 
     }
 
+    // Implementamos el metodo actualizar arriendo
+    public void actualizarArriendo(Arriendo arriendoActualizado) {
+        if (arriendoActualizado == null) {
+            throw new IllegalArgumentException("El arriendo no puede estar vacío");
+        }
+
+        if (arriendoActualizado.getCliente() == null) {
+            throw new IllegalArgumentException("Debe seleccionar un cliente");
+        }
+
+        if (arriendoActualizado.getPatente() == null ||
+                arriendoActualizado.getPatente().trim().isEmpty()) {
+            throw new IllegalArgumentException("La patente es obligatoria");
+        }
+
+        if (arriendoActualizado.getCantidadDias() <= 0) {
+            throw new IllegalArgumentException("La cantidad de días debe ser mayor que cero");
+        }
+
+        if (arriendoActualizado.getValorDiario() <= 0) {
+            throw new IllegalArgumentException("El valor diario debe ser mayor que cero");
+        }
+
+        if (arriendoActualizado.getEstado() == null ||
+                arriendoActualizado.getEstado().trim().isEmpty()) {
+            throw new IllegalArgumentException("El estado del arriendo es obligatorio");
+        }
+
+        int indice = -1;
+        for (int i = 0; i < arriendos.size(); i++) {
+            if (arriendos.get(i).getCodigoArriendo()
+                    .equals(arriendoActualizado.getCodigoArriendo())) {
+                indice = i;
+                break;
+            }
+        }
+
+        if (indice == -1) {
+            throw new IllegalArgumentException("El arriendo a actualizar no existe");
+        }
+
+        // Validar requisito R2: máximo 5 arriendos por cliente (sin contar el mismo arriendo)
+        int contador = 0;
+        for (Arriendo arriendoRegistrado : arriendos) {
+            if (!arriendoRegistrado.getCodigoArriendo().equals(arriendoActualizado.getCodigoArriendo()) &&
+                    arriendoRegistrado.getCliente() != null &&
+                    arriendoRegistrado.getCliente().getCodigoCliente()
+                            .equals(arriendoActualizado.getCliente().getCodigoCliente())) {
+                contador++;
+            }
+        }
+
+        if (contador >= 5) {
+            throw new IllegalArgumentException("El cliente ya tiene el máximo de 5 arriendos");
+        }
+
+        arriendos.set(indice, arriendoActualizado);
+    }
+
+    // Implementamos el metodo eliminar arriendo
+    public void eliminarArriendo(String codigoArriendo) {
+        if (codigoArriendo == null || codigoArriendo.trim().isEmpty()) {
+            throw new IllegalArgumentException("El código de arriendo es obligatorio");
+        }
+
+        for (int i = 0; i < arriendos.size(); i++) {
+            if (arriendos.get(i).getCodigoArriendo().equals(codigoArriendo)) {
+                arriendos.remove(i);
+                return;
+            }
+        }
+
+        throw new IllegalArgumentException("Arriendo no encontrado");
+    }
+
     // Implementamos el metodo listar arriendos
     public ArrayList<Arriendo> listarArriendos() {
         return new ArrayList<>(arriendos);

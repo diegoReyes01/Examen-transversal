@@ -6,10 +6,10 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+        <module name="ArriendoAustral" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
-      <module name="ArriendoAustral" target="26" />
       <module name="untitled" target="26" />
     </bytecodeTargetLevel>
   </component>
