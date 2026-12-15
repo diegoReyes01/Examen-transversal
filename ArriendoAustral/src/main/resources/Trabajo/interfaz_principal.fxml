@@ -41,7 +41,7 @@
 
                     <Label text="Seleccionar cliente"/>
                     <ComboBox fx:id="cmbClienteExistente"
-                              onAction="#seleccionarCliente"
+                              onAction="#generarCliente"
                               maxWidth="Infinity"/>
 
                     <Label text="Código del cliente"/>
@@ -87,7 +87,7 @@
 
                     <Label text="Tipo de vehículo"/>
                     <ComboBox fx:id="cmbTipoVehiculo"
-                              onAction="#seleccionarTipo"
+                              onAction="#generarTipo"
                               maxWidth="Infinity"/>
 
                     <Label text="Cantidad de puertas"/>
