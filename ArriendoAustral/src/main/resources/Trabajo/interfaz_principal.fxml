@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Trabajo.arriendoaustral.controller.ArriendoController"
+            prefWidth="1050"
+            prefHeight="720"
+            stylesheets="@estilos.css">
+
+    <top>
+        <VBox spacing="5" style="-fx-background-color: #243B53;">
+            <padding>
+                <Insets top="15" right="20" bottom="15" left="20"/>
+            </padding>
+
+            <Label text="ArriendoAustral"
+                   style="-fx-font-size: 24px; -fx-text-fill: white;"/>
+
+            <Label text="Sistema de gestión de arriendos"
+                   style="-fx-text-fill: white;"/>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="15">
+
+            <padding>
+                <Insets top="15" right="20" bottom="15" left="20"/>
+            </padding>
+
+            <HBox spacing="15">
+
+                <!-- Cliente -->
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+
+                    <Label text="Datos del cliente"/>
+
+                    <Label text="Seleccionar cliente"/>
+                    <ComboBox fx:id="cmbClienteExistente"
+                              onAction="#seleccionarCliente"
+                              maxWidth="Infinity"/>
+
+                    <Label text="Código del cliente"/>
+                    <TextField fx:id="txtCodigoCliente" editable="false"/>
+
+                    <Label text="Nombre del cliente"/>
+                    <TextField fx:id="txtNombreCliente"/>
+
+                </VBox>
+
+                <Separator orientation="VERTICAL"/>
+
+                <!-- Arriendo -->
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+
+                    <Label text="Datos del arriendo"/>
+
+                    <Label text="Código de arriendo"/>
+                    <TextField fx:id="txtCodigoArriendo" editable="false"/>
+
+                    <Label text="Patente"/>
+                    <TextField fx:id="txtPatente"/>
+
+                    <Label text="Cantidad de días"/>
+                    <TextField fx:id="txtCantidadDias"/>
+
+                    <Label text="Valor diario (CLP)"/>
+                    <TextField fx:id="txtValorDiario"/>
+
+                    <Label text="Estado"/>
+                    <ComboBox fx:id="cmbEstado"
+                              maxWidth="Infinity"
+                              disable="true"/>
+
+                </VBox>
+
+                <Separator orientation="VERTICAL"/>
+
+                <!-- Vehículo -->
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+
+                    <Label text="Datos del vehículo"/>
+
+                    <Label text="Tipo de vehículo"/>
+                    <ComboBox fx:id="cmbTipoVehiculo"
+                              onAction="#seleccionarTipo"
+                              maxWidth="Infinity"/>
+
+                    <Label text="Cantidad de puertas"/>
+                    <TextField fx:id="txtCantidadPuertas"/>
+
+                    <Label text="Transmisión"/>
+                    <ComboBox fx:id="cmbTransmision"
+                              maxWidth="Infinity"/>
+
+                    <Label text="Capacidad de carga (kg)"/>
+                    <TextField fx:id="txtCapacidadCarga"/>
+
+                    <Label text="Tracción"/>
+                    <ComboBox fx:id="cmbTraccion"
+                              maxWidth="Infinity"/>
+
+                </VBox>
+
+            </HBox>
+
+            <Separator/>
+
+            <!-- Botones principales -->
+            <HBox spacing="15" alignment="CENTER_LEFT">
+
+                <Button fx:id="btnCalcular"
+                        text="Calcular total"
+                        onAction="#calcular"/>
+
+                <Label text="Costo total:"/>
+
+                <Label fx:id="lblTotal" text="0 CLP"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button fx:id="btnRegistrar"
+                        text="Registrar"
+                        onAction="#registrar"/>
+
+                <Button fx:id="btnLimpiar"
+                        text="Limpiar"
+                        onAction="#limpiar"/>
+
+            </HBox>
+
+            <Separator/>
+
+            <!-- Búsqueda -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+
+                <Label text="Arriendos registrados"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <TextField fx:id="txtBuscar"
+                           promptText="Código de arriendo"/>
+
+                <Button fx:id="btnBuscar"
+                        text="Buscar"
+                        onAction="#buscar"/>
+
+            </HBox>
+
+            <!-- Tabla -->
+            <TableView fx:id="tblArriendos"
+                       VBox.vgrow="ALWAYS"
+                       prefHeight="250">
+
+                <columns>
+                    <TableColumn fx:id="colCodigo"
+                                 text="Código" prefWidth="110"/>
+
+                    <TableColumn fx:id="colCliente"
+                                 text="Cliente" prefWidth="150"/>
+
+                    <TableColumn fx:id="colPatente"
+                                 text="Patente" prefWidth="100"/>
+
+                    <TableColumn fx:id="colTipo"
+                                 text="Vehículo" prefWidth="110"/>
+
+                    <TableColumn fx:id="colDias"
+                                 text="Días" prefWidth="60"/>
+
+                    <TableColumn fx:id="colValorDiario"
+                                 text="Valor diario" prefWidth="120"/>
+
+                    <TableColumn fx:id="colTotal"
+                                 text="Total" prefWidth="120"/>
+
+                    <TableColumn fx:id="colEstado"
+                                 text="Estado" prefWidth="110"/>
+                </columns>
+
+            </TableView>
+
+            <!-- Gestión -->
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+
+                <Button fx:id="btnAvanzarEstado"
+                        text="Avanzar estado"
+                        onAction="#avanzarEstado"/>
+
+                <Button fx:id="btnModificar"
+                        text="Modificar"
+                        disable="true"/>
+
+                <Button fx:id="btnEliminar"
+                        text="Eliminar"
+                        disable="true"/>
+
+            </HBox>
+
+            <!-- Colores I2 -->
+            <HBox spacing="15" alignment="CENTER_LEFT">
+
+                <Label text="Estados:"/>
+
+                <Label text="Reservado"
+                       style="-fx-background-color: #FFF2CC;"/>
+
+                <Label text="En curso"
+                       style="-fx-background-color: #DDEBF7;"/>
+
+                <Label text="Devuelto"
+                       style="-fx-background-color: #E2F0D9;"/>
+
+            </HBox>
+
+        </VBox>
+    </center>
+
+</BorderPane>
