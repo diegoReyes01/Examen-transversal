@@ -1,210 +1,116 @@
 package Trabajo.arriendoaustral.Model;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class GestionArriendos {
-    private ArrayList<Arriendo> arriendos;
-    private ArrayList<Cliente> clientes;
 
-    public GestionArriendos(){
-        arriendos = new ArrayList<>();
-        clientes = new ArrayList<>();
-    }
-    public void agregarCliente(Cliente cliente) {
+    private static final int MAX_CLIENTE = 5;
+    private static final int MAX_POR_TIPO = 30;
 
-        if (cliente == null) {
-            throw new IllegalArgumentException("El cliente no puede ser nulo");
+    public void validarCliente(Cliente cliente) {
+        if (cliente == null || cliente.getNombre() == null || cliente.getNombre().isBlank()) {
+            throw new IllegalArgumentException("Ingrese el nombre del cliente.");
         }
-
-        for (Cliente clienteRegistrado : clientes) {
-
-            if (clienteRegistrado.getCodigoCliente().equals(cliente.getCodigoCliente())) {
-                throw new IllegalArgumentException("El código de cliente ya está registrado");
-            }
+        if (cliente.getCodigoCliente() == null || !cliente.getCodigoCliente().matches("CLI-[0-9]{4}")) {
+            throw new IllegalArgumentException("Código de cliente inválido.");
         }
-
-        clientes.add(cliente);
     }
 
-    // Buscar cliente
-    public Cliente buscarCliente(String codigoCliente) {
+    public void validarArriendo(Arriendo a) {
+        if (a == null) throw new IllegalArgumentException("Seleccione un arriendo.");
+        validarCliente(a.getCliente());
 
-        for (Cliente cliente : clientes) {
-
-            if (cliente.getCodigoCliente().equals(codigoCliente)) {
-                return cliente;
+        if (a.getCodigoArriendo() == null || !a.getCodigoArriendo().matches("ARR-[0-9]{4}")) {
+            throw new IllegalArgumentException("Código de arriendo inválido.");
+        }
+        if (a.getPatente() == null || a.getPatente().isBlank()) {
+            throw new IllegalArgumentException("Ingrese la patente.");
+        }
+        if (a.getCantidadDias() < 1 || a.getCantidadDias() > 90) {
+            throw new IllegalArgumentException("Ingrese entre 1 y 90 días.");
+        }
+        if (a.getValorDiario() < 1000 || a.getValorDiario() > 1000000) {
+            throw new IllegalArgumentException("El valor diario debe estar entre 1.000 y 1.000.000.");
+        }
+        if (!"Reservado".equals(a.getEstado()) && !"En curso".equals(a.getEstado())
+                && !"Devuelto".equals(a.getEstado())) {
+            throw new IllegalArgumentException("Estado de arriendo inválido.");
+        }
+        if (a instanceof ArriendoAuto) {
+            ArriendoAuto auto = (ArriendoAuto) a;
+            if (auto.getCantidadPuertas() < 2 || auto.getCantidadPuertas() > 5) {
+                throw new IllegalArgumentException("Ingrese entre 2 y 5 puertas.");
+            }
+            if (auto.getTransmision() == null || auto.getTransmision().isBlank()) {
+                throw new IllegalArgumentException("Seleccione la transmisión.");
+            }
+        } else if (a instanceof ArriendoCamioneta) {
+            ArriendoCamioneta camioneta = (ArriendoCamioneta) a;
+            if (camioneta.getCapacidadCarga() < 100 || camioneta.getCapacidadCarga() > 3500) {
+                throw new IllegalArgumentException("Ingrese una carga entre 100 y 3500 kg.");
+            }
+            if (camioneta.getTraccion() == null || camioneta.getTraccion().isBlank()) {
+                throw new IllegalArgumentException("Seleccione la tracción.");
             }
         }
-
-        return null;
-    }
-    // Implementamos el metodo agregar arriendo
-    public void agregarArriendo(Arriendo arriendo) {
-        // 1. Comprobar que el arriendo no sea nulo
-        if (arriendo == null) {
-            throw new IllegalArgumentException(
-                    "El arriendo no puede estar vacío"
-            );
-        }
-        // 2. Validar cliente
-        if (arriendo.getCliente() == null) {
-            throw new IllegalArgumentException(
-                    "Debe seleccionar un cliente");
-        }
-
-        // 3. Validar patente
-        if (arriendo.getPatente() == null ||
-                arriendo.getPatente().trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "La patente es obligatoria");
-        }
-
-        // 4. Validar cantidad de días
-        if (arriendo.getCantidadDias() <= 0) {
-            throw new IllegalArgumentException(
-                    "La cantidad de días debe ser mayor que cero");
-        }
-
-        // 5. Validar valor diario
-        if (arriendo.getValorDiario() <= 0) {
-            throw new IllegalArgumentException(
-                    "El valor diario debe ser mayor que cero");
-        }
-
-        // 6. Validar estado
-        if (arriendo.getEstado() == null ||
-                arriendo.getEstado().trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "El estado del arriendo es obligatorio");
-        }
-
-        // 7. Comprobar códigos de arriendo repetidos
-        for (Arriendo arriendoRegistrado : arriendos) {
-
-            if (arriendoRegistrado.getCodigoArriendo()
-                    .equals(arriendo.getCodigoArriendo())) {
-
-                throw new IllegalArgumentException(
-                        "El código de arriendo ya está registrado");
-            }
-        }
-
-        // 8. Crear contador de arriendos
-        int contador = 0;
-
-        // 9. Recorrer todos los arriendos registrados
-        for (Arriendo arriendoRegistrado : arriendos) {
-
-            // Comparar códigos de clientes
-            if (arriendoRegistrado.getCliente() != null &&
-                    arriendoRegistrado.getCliente().getCodigoCliente()
-                            .equals(arriendo.getCliente().getCodigoCliente())) {
-
-                contador++;
-            }
-        }
-
-        // 10. Validar requisito R2: máximo 5 arriendos
-        if (contador >= 5) {
-
-            throw new IllegalArgumentException(
-                    "El cliente ya tiene el máximo de 5 arriendos");
-        }
-
-        // 11. Agregar arriendo al ArrayList
-        arriendos.add(arriendo);
-
     }
 
-    // Implementamos el metodo actualizar arriendo
-    public void actualizarArriendo(Arriendo arriendoActualizado) {
-        if (arriendoActualizado == null) {
-            throw new IllegalArgumentException("El arriendo no puede estar vacío");
-        }
-
-        if (arriendoActualizado.getCliente() == null) {
-            throw new IllegalArgumentException("Debe seleccionar un cliente");
-        }
-
-        if (arriendoActualizado.getPatente() == null ||
-                arriendoActualizado.getPatente().trim().isEmpty()) {
-            throw new IllegalArgumentException("La patente es obligatoria");
-        }
-
-        if (arriendoActualizado.getCantidadDias() <= 0) {
-            throw new IllegalArgumentException("La cantidad de días debe ser mayor que cero");
-        }
-
-        if (arriendoActualizado.getValorDiario() <= 0) {
-            throw new IllegalArgumentException("El valor diario debe ser mayor que cero");
-        }
-
-        if (arriendoActualizado.getEstado() == null ||
-                arriendoActualizado.getEstado().trim().isEmpty()) {
-            throw new IllegalArgumentException("El estado del arriendo es obligatorio");
-        }
-
-        int indice = -1;
-        for (int i = 0; i < arriendos.size(); i++) {
-            if (arriendos.get(i).getCodigoArriendo()
-                    .equals(arriendoActualizado.getCodigoArriendo())) {
-                indice = i;
-                break;
-            }
-        }
-
-        if (indice == -1) {
-            throw new IllegalArgumentException("El arriendo a actualizar no existe");
-        }
-
-        // Validar requisito R2: máximo 5 arriendos por cliente (sin contar el mismo arriendo)
-        int contador = 0;
-        for (Arriendo arriendoRegistrado : arriendos) {
-            if (!arriendoRegistrado.getCodigoArriendo().equals(arriendoActualizado.getCodigoArriendo()) &&
-                    arriendoRegistrado.getCliente() != null &&
-                    arriendoRegistrado.getCliente().getCodigoCliente()
-                            .equals(arriendoActualizado.getCliente().getCodigoCliente())) {
-                contador++;
-            }
-        }
-
-        if (contador >= 5) {
-            throw new IllegalArgumentException("El cliente ya tiene el máximo de 5 arriendos");
-        }
-
-        arriendos.set(indice, arriendoActualizado);
+    public String obtenerTipo(Arriendo a) {
+        if (a instanceof ArriendoAuto) return "Auto";
+        if (a instanceof ArriendoCamioneta) return "Camioneta";
+        throw new IllegalArgumentException("Tipo de vehículo inválido.");
     }
 
-    // Implementamos el metodo eliminar arriendo
-    public void eliminarArriendo(String codigoArriendo) {
-        if (codigoArriendo == null || codigoArriendo.trim().isEmpty()) {
-            throw new IllegalArgumentException("El código de arriendo es obligatorio");
-        }
+    public void validarGuardado(Arriendo nuevo, Arriendo enEdicion, List<Arriendo> registros) {
+        int delCliente = 0;
+        int activos = 0;
+        boolean existe = false;
+        String cliente = nuevo.getCliente().getCodigoCliente();
+        String tipo = obtenerTipo(nuevo);
 
-        for (int i = 0; i < arriendos.size(); i++) {
-            if (arriendos.get(i).getCodigoArriendo().equals(codigoArriendo)) {
-                arriendos.remove(i);
-                return;
+        for (Arriendo actual : registros) {
+            if (actual.getCodigoArriendo().equals(nuevo.getCodigoArriendo())) {
+                existe = true;
+                if (enEdicion == null) {
+                    throw new IllegalArgumentException("El código de arriendo ya existe.");
+                }
+                if (!actual.getEstado().equals(enEdicion.getEstado())) {
+                    throw new IllegalArgumentException("El estado cambió. Recargue los datos.");
+                }
+            } else {
+                // Al modificar, se excluye el propio arriendo de ambos conteos.
+                if (actual.getCliente().getCodigoCliente().equals(cliente)) delCliente++;
+                if (!"Devuelto".equals(actual.getEstado()) && obtenerTipo(actual).equals(tipo)) {
+                    activos++;
+                }
             }
         }
 
-        throw new IllegalArgumentException("Arriendo no encontrado");
-    }
-
-    // Implementamos el metodo listar arriendos
-    public ArrayList<Arriendo> listarArriendos() {
-        return new ArrayList<>(arriendos);
-    }
-
-    // Implementamos el metodo buscar arriendo
-    public Arriendo buscarArriendo(String codigoArriendo) {
-
-        for (Arriendo arriendo : arriendos) {
-            // Aparece en rojo porque falta crear el getter y setter una vez creado desaparece el error
-            if (arriendo.getCodigoArriendo().equals(codigoArriendo)) {
-                return arriendo;
-            }
+        if (enEdicion != null && !existe) {
+            throw new IllegalArgumentException("El arriendo ya no existe.");
         }
-        return null;
+        if (delCliente >= MAX_CLIENTE) {
+            throw new IllegalArgumentException("El cliente ya tiene 5 arriendos registrados.");
+        }
+        if (!"Devuelto".equals(nuevo.getEstado()) && activos >= MAX_POR_TIPO) {
+            throw new IllegalArgumentException("Ya hay 30 arriendos activos de este tipo.");
+        }
+    }
+
+    public void avanzarEstado(Arriendo a) {
+        if (a == null) throw new IllegalArgumentException("Arriendo no encontrado.");
+        if ("Reservado".equals(a.getEstado())) {
+            a.setEstado("En curso");
+        } else if ("En curso".equals(a.getEstado())) {
+            a.setEstado("Devuelto");
+        } else {
+            throw new IllegalArgumentException("No se puede avanzar el estado.");
+        }
+    }
+
+    public void validarClienteNuevo(Cliente registrado) {
+        if (registrado != null) {
+            throw new IllegalArgumentException("Código de cliente registrado. Seleccione el cliente existente.");
+        }
     }
 }

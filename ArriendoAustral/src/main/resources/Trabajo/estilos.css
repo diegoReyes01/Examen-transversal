@@ -1,34 +1,25 @@
-/* Fondo de la ventana */
-.root {
-    -fx-background-color: #F2F2F2;
+.reservado {
+    -fx-background-color: #FFF2CC;
 }
 
-/* Botones */
-.button {
-    -fx-background-color: #345B80;
-    -fx-text-fill: white;
+.curso {
+    -fx-background-color: #DDEBF7;
 }
 
-/* Campos de texto */
-.text-field {
-    -fx-background-color: white;
+.devuelto {
+    -fx-background-color: #E2F0D9;
 }
 
-/* ComboBox */
-.combo-box {
-    -fx-background-color: #E0E0E0;
+.label.reservado,
+.label.curso,
+.label.devuelto {
+    -fx-padding: 5 10;
 }
 
-/* Encabezado de la tabla */
-.table-view .column-header {
-    -fx-background-color: #345B80;
+.table-row-cell:filled:selected {
+    -fx-border-color: #243B53;
 }
 
-.table-view .column-header .label {
-    -fx-text-fill: white;
-}
-
-/* Fondo de la tabla */
-.table-view {
-    -fx-background-color: white;
+.table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: black;
 }

@@ -1,228 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
+<?import java.lang.String?>
+<?import javafx.collections.FXCollections?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.control.cell.PropertyValueFactory?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21"
-            xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="Trabajo.arriendoaustral.controller.ArriendoController"
-            prefWidth="1050"
-            prefHeight="720"
-            stylesheets="@estilos.css">
-
+            prefWidth="1050" prefHeight="720" stylesheets="@estilos.css">
     <top>
-        <VBox spacing="5" style="-fx-background-color: #243B53;">
-            <padding>
-                <Insets top="15" right="20" bottom="15" left="20"/>
-            </padding>
-
-            <Label text="ArriendoAustral"
-                   style="-fx-font-size: 24px; -fx-text-fill: white;"/>
-
-            <Label text="Sistema de gestión de arriendos"
-                   style="-fx-text-fill: white;"/>
+        <VBox spacing="3" styleClass="encabezado">
+            <Label text="ArriendoAustral" styleClass="titulo"/>
+            <Label text="Sistema de gestión de arriendos"/>
         </VBox>
     </top>
-
     <center>
-        <VBox spacing="15">
-
-            <padding>
-                <Insets top="15" right="20" bottom="15" left="20"/>
-            </padding>
-
-            <HBox spacing="15">
-
-                <!-- Cliente -->
-                <VBox spacing="8" HBox.hgrow="ALWAYS">
-
-                    <Label text="Datos del cliente"/>
-
+        <VBox spacing="12" styleClass="contenido">
+            <HBox spacing="16">
+                <VBox spacing="6" prefWidth="300" HBox.hgrow="ALWAYS">
+                    <Label text="Datos del cliente" styleClass="seccion"/>
                     <Label text="Seleccionar cliente"/>
-                    <ComboBox fx:id="cmbClienteExistente"
-                              onAction="#generarCliente"
-                              maxWidth="Infinity"/>
-
+                    <ComboBox fx:id="cmbClienteExistente" onAction="#seleccionarCliente" maxWidth="Infinity"/>
                     <Label text="Código del cliente"/>
-                    <TextField fx:id="txtCodigoCliente" editable="false"/>
-
+                    <TextField fx:id="txtCodigoCliente" promptText="CLI-0001"/>
                     <Label text="Nombre del cliente"/>
                     <TextField fx:id="txtNombreCliente"/>
-
                 </VBox>
-
                 <Separator orientation="VERTICAL"/>
-
-                <!-- Arriendo -->
-                <VBox spacing="8" HBox.hgrow="ALWAYS">
-
-                    <Label text="Datos del arriendo"/>
-
+                <VBox spacing="6" prefWidth="300" HBox.hgrow="ALWAYS">
+                    <Label text="Datos del arriendo" styleClass="seccion"/>
                     <Label text="Código de arriendo"/>
-                    <TextField fx:id="txtCodigoArriendo" editable="false"/>
-
+                    <TextField fx:id="txtCodigoArriendo" promptText="ARR-0001"/>
                     <Label text="Patente"/>
-                    <TextField fx:id="txtPatente"/>
-
+                    <TextField fx:id="txtPatente" promptText="ABCD12"/>
                     <Label text="Cantidad de días"/>
-                    <TextField fx:id="txtCantidadDias"/>
-
+                    <TextField fx:id="txtCantidadDias" promptText="1 a 90"/>
                     <Label text="Valor diario (CLP)"/>
-                    <TextField fx:id="txtValorDiario"/>
-
+                    <TextField fx:id="txtValorDiario" promptText="Ej. 30000"/>
                     <Label text="Estado"/>
-                    <ComboBox fx:id="cmbEstado"
-                              maxWidth="Infinity"
-                              disable="true"/>
-
+                    <TextField fx:id="txtEstado" editable="false" text="Reservado"/>
                 </VBox>
-
                 <Separator orientation="VERTICAL"/>
-
-                <!-- Vehículo -->
-                <VBox spacing="8" HBox.hgrow="ALWAYS">
-
-                    <Label text="Datos del vehículo"/>
-
+                <VBox spacing="6" prefWidth="300" HBox.hgrow="ALWAYS">
+                    <Label text="Datos del vehículo" styleClass="seccion"/>
                     <Label text="Tipo de vehículo"/>
-                    <ComboBox fx:id="cmbTipoVehiculo"
-                              onAction="#generarTipo"
-                              maxWidth="Infinity"/>
-
+                    <ComboBox fx:id="cmbTipoVehiculo" onAction="#seleccionarTipo" maxWidth="Infinity">
+                        <items>
+                            <FXCollections fx:factory="observableArrayList">
+                                <String fx:value="Auto"/>
+                                <String fx:value="Camioneta"/>
+                            </FXCollections>
+                        </items>
+                    </ComboBox>
                     <Label text="Cantidad de puertas"/>
-                    <TextField fx:id="txtCantidadPuertas"/>
-
+                    <TextField fx:id="txtCantidadPuertas" promptText="2 a 5" disable="true"/>
                     <Label text="Transmisión"/>
-                    <ComboBox fx:id="cmbTransmision"
-                              maxWidth="Infinity"/>
-
+                    <ComboBox fx:id="cmbTransmision" maxWidth="Infinity" disable="true">
+                        <items>
+                            <FXCollections fx:factory="observableArrayList">
+                                <String fx:value="Manual"/>
+                                <String fx:value="Automatica"/>
+                            </FXCollections>
+                        </items>
+                    </ComboBox>
                     <Label text="Capacidad de carga (kg)"/>
-                    <TextField fx:id="txtCapacidadCarga"/>
-
+                    <TextField fx:id="txtCapacidadCarga" promptText="100 a 3500" disable="true"/>
                     <Label text="Tracción"/>
-                    <ComboBox fx:id="cmbTraccion"
-                              maxWidth="Infinity"/>
-
+                    <ComboBox fx:id="cmbTraccion" maxWidth="Infinity" disable="true">
+                        <items>
+                            <FXCollections fx:factory="observableArrayList">
+                                <String fx:value="Simple"/>
+                                <String fx:value="Doble"/>
+                            </FXCollections>
+                        </items>
+                    </ComboBox>
                 </VBox>
-
             </HBox>
-
             <Separator/>
-
-            <!-- Botones principales -->
-            <HBox spacing="15" alignment="CENTER_LEFT">
-
-                <Button fx:id="btnCalcular"
-                        text="Calcular total"
-                        onAction="#calcular"/>
-
-                <Label text="Costo total:"/>
-
-                <Label fx:id="lblTotal" text="0 CLP"/>
-
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Button text="Calcular total" onAction="#calcular"/>
+                <Label text="Costo total (CLP)"/>
+                <Label fx:id="lblTotal" text="0" styleClass="seccion"/>
                 <Region HBox.hgrow="ALWAYS"/>
-
-                <Button fx:id="btnRegistrar"
-                        text="Registrar"
-                        onAction="#registrar"/>
-
-                <Button fx:id="btnActualizar"
-                        text="Actualizar"
-                        onAction="#actualizar"
-                        disable="true"/>
-
-                <Button fx:id="btnLimpiar"
-                        text="Limpiar"
-                        onAction="#limpiar"/>
-
+                <Button fx:id="btnRegistrar" text="Registrar" onAction="#guardar"/>
+                <Button text="Limpiar" onAction="#limpiar"/>
             </HBox>
-
             <Separator/>
-
-            <!-- Búsqueda -->
             <HBox spacing="10" alignment="CENTER_LEFT">
-
-                <Label text="Arriendos registrados"/>
-
+                <Label text="Arriendos registrados" styleClass="seccion"/>
                 <Region HBox.hgrow="ALWAYS"/>
-
-                <TextField fx:id="txtBuscar"
-                           promptText="Código de arriendo"/>
-
-                <Button fx:id="btnBuscar"
-                        text="Buscar"
-                        onAction="#buscar"/>
-
             </HBox>
-
-            <!-- Tabla -->
-            <TableView fx:id="tblArriendos"
-                       VBox.vgrow="ALWAYS"
-                       prefHeight="250">
-
+            <TableView fx:id="tblArriendos" VBox.vgrow="ALWAYS" prefHeight="220">
                 <columns>
-                    <TableColumn fx:id="colCodigo"
-                                 text="Código" prefWidth="110"/>
-
-                    <TableColumn fx:id="colCliente"
-                                 text="Cliente" prefWidth="150"/>
-
-                    <TableColumn fx:id="colPatente"
-                                 text="Patente" prefWidth="100"/>
-
-                    <TableColumn fx:id="colTipo"
-                                 text="Vehículo" prefWidth="110"/>
-
-                    <TableColumn fx:id="colDias"
-                                 text="Días" prefWidth="60"/>
-
-                    <TableColumn fx:id="colValorDiario"
-                                 text="Valor diario" prefWidth="120"/>
-
-                    <TableColumn fx:id="colTotal"
-                                 text="Total" prefWidth="120"/>
-
-                    <TableColumn fx:id="colEstado"
-                                 text="Estado" prefWidth="110"/>
+                    <TableColumn text="Código" prefWidth="115">
+                        <cellValueFactory><PropertyValueFactory property="codigoArriendo"/></cellValueFactory>
+                    </TableColumn>
+                    <TableColumn fx:id="colCliente" text="Cliente" prefWidth="190"/>
+                    <TableColumn text="Patente" prefWidth="100">
+                        <cellValueFactory><PropertyValueFactory property="patente"/></cellValueFactory>
+                    </TableColumn>
+                    <TableColumn fx:id="colTipo" text="Vehículo" prefWidth="120"/>
+                    <TableColumn text="Días" prefWidth="70">
+                        <cellValueFactory><PropertyValueFactory property="cantidadDias"/></cellValueFactory>
+                    </TableColumn>
+                    <TableColumn text="Valor diario" prefWidth="130">
+                        <cellValueFactory><PropertyValueFactory property="valorDiario"/></cellValueFactory>
+                    </TableColumn>
+                    <TableColumn fx:id="colTotal" text="Total" prefWidth="125"/>
+                    <TableColumn text="Estado" prefWidth="120">
+                        <cellValueFactory><PropertyValueFactory property="estado"/></cellValueFactory>
+                    </TableColumn>
                 </columns>
-
             </TableView>
-
-            <!-- Gestión -->
-            <HBox spacing="10" alignment="CENTER_RIGHT">
-
-                <Button fx:id="btnAvanzarEstado"
-                        text="Avanzar estado"
-                        onAction="#avanzarEstado"/>
-
-                <Button fx:id="btnModificar"
-                        text="Modificar"
-                        onAction="#modificar"/>
-
-                <Button fx:id="btnEliminar"
-                        text="Eliminar"
-                        onAction="#eliminar"/>
-
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Reservado" styleClass="reservado"/>
+                <Label text="En curso" styleClass="curso"/>
+                <Label text="Devuelto" styleClass="devuelto"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Avanzar estado" onAction="#avanzarEstado"/>
+                <Button text="Modificar" onAction="#modificar"/>
+                <Button text="Eliminar" onAction="#eliminar"/>
             </HBox>
-
-            <!-- Colores I2 -->
-            <HBox spacing="15" alignment="CENTER_LEFT">
-
-                <Label text="Estados:"/>
-
-                <Label text="Reservado"
-                       style="-fx-background-color: #FFF2CC;"/>
-
-                <Label text="En curso"
-                       style="-fx-background-color: #DDEBF7;"/>
-
-                <Label text="Devuelto"
-                       style="-fx-background-color: #E2F0D9;"/>
-
-            </HBox>
-
         </VBox>
     </center>
-
 </BorderPane>
