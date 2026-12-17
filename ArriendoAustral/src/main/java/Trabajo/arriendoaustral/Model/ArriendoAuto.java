@@ -18,33 +18,12 @@ public class ArriendoAuto extends Arriendo {
                 , cantidadDias
                 , valorDiario
                 , estado);
-        // Validar cantidad de puertas
-        if (cantidadPuertas <= 0) {
-            throw new IllegalArgumentException(
-                    "La cantidad de puertas debe ser mayor que cero");
-        }
-        if (transmision == null ||
-                (!transmision.equalsIgnoreCase("Manual") &&
-                        !transmision.equalsIgnoreCase("Automatica"))) {
 
-            throw new IllegalArgumentException(
-                    "La transmisión debe ser Manual o Automatica");
-        }
 
-        this.cantidadPuertas = cantidadPuertas;
-        this.transmision = transmision;
-    }
-    //la implementacion de la interfaz
-    // o mejor dicho la sobreescritura de  metodo
-    public int calcularTotal() {
-        int total = getValorDiario()*getCantidadDias();
-        if (transmision.equalsIgnoreCase("Automatica"))
-        {
-            total = total+(2500*getCantidadDias());
-        }
-        return total;
     }
 
+
+    // Validar cantidad de puertas
     public int getCantidadPuertas() {
         return cantidadPuertas;
     }
@@ -70,7 +49,16 @@ public class ArriendoAuto extends Arriendo {
                     "La transmisión debe ser Manual o Automatica");
         }
         this.transmision = transmision;
+    }    //la implementacion de la interfaz
+    // o mejor dicho la sobreescritura de  metodo
+    @Override
+    public int calcularTotal() {
+        int total = getValorDiario()*getCantidadDias();
+        if (transmision.equalsIgnoreCase("Automatica"))
+        {
+            total = total+(2500*getCantidadDias());
+        }
+        return total;
     }
-
 }
 

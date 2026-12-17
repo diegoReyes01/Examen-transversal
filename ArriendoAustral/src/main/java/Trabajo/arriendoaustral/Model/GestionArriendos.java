@@ -16,36 +16,36 @@ public class GestionArriendos {
         }
     }
 
-    public void validarArriendo(Arriendo a) {
-        if (a == null) throw new IllegalArgumentException("Seleccione un arriendo.");
-        validarCliente(a.getCliente());
+    public void validarArriendo(Arriendo arriendo) {
+        if (arriendo == null) throw new IllegalArgumentException("Seleccione un arriendo.");
+        validarCliente(arriendo.getCliente());
 
-        if (a.getCodigoArriendo() == null || !a.getCodigoArriendo().matches("ARR-[0-9]{4}")) {
+        if (arriendo.getCodigoArriendo() == null || !arriendo.getCodigoArriendo().matches("ARR-[0-9]{4}")) {
             throw new IllegalArgumentException("Código de arriendo inválido.");
         }
-        if (a.getPatente() == null || a.getPatente().isBlank()) {
+        if (arriendo.getPatente() == null || arriendo.getPatente().isBlank()) {
             throw new IllegalArgumentException("Ingrese la patente.");
         }
-        if (a.getCantidadDias() < 1 || a.getCantidadDias() > 90) {
+        if (arriendo.getCantidadDias() < 1 || arriendo.getCantidadDias() > 90) {
             throw new IllegalArgumentException("Ingrese entre 1 y 90 días.");
         }
-        if (a.getValorDiario() < 1000 || a.getValorDiario() > 1000000) {
+        if (arriendo.getValorDiario() < 1000 || arriendo.getValorDiario() > 1000000) {
             throw new IllegalArgumentException("El valor diario debe estar entre 1.000 y 1.000.000.");
         }
-        if (!"Reservado".equals(a.getEstado()) && !"En curso".equals(a.getEstado())
-                && !"Devuelto".equals(a.getEstado())) {
+        if (!"Reservado".equals(arriendo.getEstado()) && !"En curso".equals(arriendo.getEstado())
+                && !"Devuelto".equals(arriendo.getEstado())) {
             throw new IllegalArgumentException("Estado de arriendo inválido.");
         }
-        if (a instanceof ArriendoAuto) {
-            ArriendoAuto auto = (ArriendoAuto) a;
+        if (arriendo instanceof ArriendoAuto) {
+            ArriendoAuto auto = (ArriendoAuto) arriendo;
             if (auto.getCantidadPuertas() < 2 || auto.getCantidadPuertas() > 5) {
                 throw new IllegalArgumentException("Ingrese entre 2 y 5 puertas.");
             }
             if (auto.getTransmision() == null || auto.getTransmision().isBlank()) {
                 throw new IllegalArgumentException("Seleccione la transmisión.");
             }
-        } else if (a instanceof ArriendoCamioneta) {
-            ArriendoCamioneta camioneta = (ArriendoCamioneta) a;
+        } else if (arriendo instanceof ArriendoCamioneta) {
+            ArriendoCamioneta camioneta = (ArriendoCamioneta) arriendo;
             if (camioneta.getCapacidadCarga() < 100 || camioneta.getCapacidadCarga() > 3500) {
                 throw new IllegalArgumentException("Ingrese una carga entre 100 y 3500 kg.");
             }
@@ -55,9 +55,9 @@ public class GestionArriendos {
         }
     }
 
-    public String obtenerTipo(Arriendo a) {
-        if (a instanceof ArriendoAuto) return "Auto";
-        if (a instanceof ArriendoCamioneta) return "Camioneta";
+    public String obtenerTipo(Arriendo arriendo) {
+        if (arriendo instanceof ArriendoAuto) return "Auto";
+        if (arriendo instanceof ArriendoCamioneta) return "Camioneta";
         throw new IllegalArgumentException("Tipo de vehículo inválido.");
     }
 

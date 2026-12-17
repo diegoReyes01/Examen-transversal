@@ -1,6 +1,6 @@
 package Trabajo.arriendoaustral.Model;
 
-public  abstract class Arriendo implements Cotizable{
+public abstract class Arriendo implements Cotizable {
     private final String codigoArriendo;
     private String patente;
     private Cliente cliente;
@@ -37,7 +37,6 @@ public  abstract class Arriendo implements Cotizable{
     public String getCodigoArriendo() {
         return codigoArriendo;
     }
-
 
 
     public String getPatente() {
