@@ -1,50 +1,19 @@
 package Trabajo.arriendoaustral.Model;
 
-public class ArriendoCamioneta extends Arriendo{
+public class ArriendoCamioneta extends Arriendo {
+
     private String traccion;
     private int capacidadCarga;
 
-    public ArriendoCamioneta(String codigoArriendo
-            , String patente
-            , Cliente cliente
-            , int cantidadDias
-            , int valorDiario
-            , String estado
-            , String traccion
-            , int capacidadCarga) {
-                // son las que hereda de la clase padre
-        super(codigoArriendo
-                , patente
-                , cliente
-                , cantidadDias
-                , valorDiario
-                , estado);
+    public ArriendoCamioneta(String codigoArriendo, String patente,
+                             Cliente cliente, int cantidadDias,
+                             int valorDiario, String estado,
+                             String traccion, int capacidadCarga) {
 
-        if (traccion == null || traccion.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "La tracción es obligatoria");
-        }
+        super(codigoArriendo, patente, cliente, cantidadDias, valorDiario, estado);
 
-        if (capacidadCarga <= 0) {
-            throw new IllegalArgumentException(
-                    "La capacidad de carga debe ser mayor que cero");
-        }
-
-        this.traccion = traccion;
-        this.capacidadCarga = capacidadCarga;
-    }
-
-        //implementacion de metodo
-        // aparecera rojo porque aun no se crean los getter y setter de la clase padre
-    @Override
-    public int calcularTotal() {
-        int total= getValorDiario()*getCantidadDias();
-        total = total+(capacidadCarga*5);
-        if (traccion.equalsIgnoreCase("Doble"))
-        {
-            total=total+(4000*getCantidadDias());
-        }
-        return total;
+        setTraccion(traccion);
+        setCapacidadCarga(capacidadCarga);
     }
 
     public String getTraccion() {
@@ -53,8 +22,7 @@ public class ArriendoCamioneta extends Arriendo{
 
     public void setTraccion(String traccion) {
         if (traccion == null || traccion.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "La tracción es obligatoria");
+            throw new IllegalArgumentException("La tracción es obligatoria");
         }
 
         this.traccion = traccion;
@@ -71,5 +39,17 @@ public class ArriendoCamioneta extends Arriendo{
         }
 
         this.capacidadCarga = capacidadCarga;
+    }
+
+    @Override
+    public int calcularTotal() {
+        int valorDiario = getValorDiario();
+
+        if ("4x4".equalsIgnoreCase(traccion) ||
+                "Doble".equalsIgnoreCase(traccion)) {
+            valorDiario += 4000;
+        }
+
+        return valorDiario * getCantidadDias() + capacidadCarga * 5;
     }
 }

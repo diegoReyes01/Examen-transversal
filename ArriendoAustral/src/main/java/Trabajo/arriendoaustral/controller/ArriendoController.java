@@ -5,39 +5,27 @@ import Trabajo.arriendoaustral.dao.*;
 import javafx.beans.property.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-
 import java.util.List;
 
 public class ArriendoController {
+    private static final String NUEVO_CLIENTE = "Nuevo cliente";
     private final ClienteDAO clienteDAO = new ClienteDaoMySQL();
     private final ArriendoDAO arriendoDAO = new ArriendoDAOMySQL();
     private final GestionArriendos gestion = new GestionArriendos();
     private List<Cliente> clientes = List.of();
     private Arriendo enEdicion;
 
-    @FXML
-    private TextField txtCodigoCliente, txtNombreCliente, txtCodigoArriendo;
-    @FXML
-    private TextField txtPatente, txtCantidadDias, txtValorDiario, txtEstado;
-    @FXML
-    private TextField txtCantidadPuertas, txtCapacidadCarga;
-    @FXML
-    private ComboBox<String> cmbClienteExistente, cmbTipoVehiculo;
-    @FXML
-    private ComboBox<String> cmbTransmision, cmbTraccion;
-    @FXML
-    private Label lblTotal;
-    @FXML
-    private Button btnRegistrar;
-    @FXML
-    private TableView<Arriendo> tblArriendos;
-    @FXML
-    private TableColumn<Arriendo, String> colCliente, colTipo;
-    @FXML
-    private TableColumn<Arriendo, Integer> colTotal;
-
-    @FXML
-    private void initialize() {
+    @FXML private TextField txtCodigoCliente, txtNombreCliente, txtCodigoArriendo;
+    @FXML private TextField txtPatente, txtCantidadDias, txtValorDiario, txtEstado;
+    @FXML private TextField txtCantidadPuertas, txtCapacidadCarga;
+    @FXML private ComboBox<String> cmbClienteExistente, cmbTipoVehiculo;
+    @FXML private ComboBox<String> cmbTransmision, cmbTraccion;
+    @FXML private Label lblTotal;
+    @FXML private Button btnRegistrar;
+    @FXML private TableView<Arriendo> tblArriendos;
+    @FXML private TableColumn<Arriendo, String> colCliente, colTipo;
+    @FXML private TableColumn<Arriendo, Integer> colTotal;
+    @FXML private void initialize() {
         colCliente.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().getNombre()));
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(gestion.obtenerTipo(c.getValue())));
         colTotal.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().calcularTotal()));
@@ -52,23 +40,23 @@ public class ArriendoController {
                 if ("Devuelto".equals(a.getEstado())) getStyleClass().add("devuelto");
             }
         });
-        recargar();
+        try {
+            cargarClientes();
+            recargar();
+        } catch (RuntimeException e) { mostrarError(e); }
+    }
+
+    private void cargarClientes() {
+        clientes = clienteDAO.listarClientes();
+        cmbClienteExistente.getItems().setAll(NUEVO_CLIENTE);
+        for (Cliente c : clientes) cmbClienteExistente.getItems().add(c.getCodigoCliente());
     }
 
     private void recargar() {
-        try {
-            clientes = new java.util.ArrayList<>(clienteDAO.listarClientes());
-            tblArriendos.getItems().setAll(arriendoDAO.listarArriendos());
-            cmbClienteExistente.getItems().setAll("Nuevo cliente");
-            for (Cliente c : clientes) cmbClienteExistente.getItems().add(c.getCodigoCliente());
-            limpiar();
-        } catch (RuntimeException e) {
-            mostrarError(e);
-        }
+        tblArriendos.getItems().setAll(arriendoDAO.listarArriendos());
+        limpiar();
     }
-
-    @FXML
-    private void seleccionarCliente() {
+    @FXML private void seleccionarCliente() {
         int indice = cmbClienteExistente.getSelectionModel().getSelectedIndex();
         txtCodigoCliente.setEditable(indice <= 0);
         txtNombreCliente.setEditable(indice <= 0);
@@ -81,20 +69,14 @@ public class ArriendoController {
             txtNombreCliente.setText(cliente.getNombre());
         }
     }
-
-    @FXML
-    private void seleccionarTipo() {
+    @FXML private void seleccionarTipo() {
         String tipo = cmbTipoVehiculo.getValue();
         txtCantidadPuertas.setDisable(!"Auto".equals(tipo));
         cmbTransmision.setDisable(!"Auto".equals(tipo));
         txtCapacidadCarga.setDisable(!"Camioneta".equals(tipo));
         cmbTraccion.setDisable(!"Camioneta".equals(tipo));
     }
-
-    private int numero(TextField campo) {
-        return Integer.parseInt(campo.getText().trim());
-    }
-
+    private int numero(TextField campo) { return Integer.parseInt(campo.getText().trim()); }
     private Arriendo leerFormulario() {
         Cliente cliente = new Cliente(txtCodigoCliente.getText().trim().toUpperCase(), txtNombreCliente.getText().trim());
         String codigo = txtCodigoArriendo.getText().trim().toUpperCase();
@@ -113,50 +95,38 @@ public class ArriendoController {
         gestion.validarArriendo(a);
         return a;
     }
-
-    @FXML
-    private void calcular() {
-        try {
-            lblTotal.setText("$" + leerFormulario().calcularTotal());
-        } catch (RuntimeException e) {
-            mostrarError(e);
-        }
+    @FXML private void calcular() {
+        try { lblTotal.setText("$" + leerFormulario().calcularTotal()); }
+        catch (RuntimeException e) { mostrarError(e); }
     }
 
-    @FXML
-    private void guardar() {
+    @FXML private void guardar() {
         try {
             Arriendo a = leerFormulario();
             gestion.validarGuardado(a, enEdicion, arriendoDAO.listarArriendos());
-            if ("Nuevo cliente".equals(cmbClienteExistente.getValue())) {
+            if (NUEVO_CLIENTE.equals(cmbClienteExistente.getValue())) {
                 String codigo = a.getCliente().getCodigoCliente();
                 gestion.validarClienteNuevo(clienteDAO.buscarCliente(codigo));
                 clienteDAO.agregarCliente(a.getCliente());
-                clientes.add(a.getCliente());
-                cmbClienteExistente.getItems().add(codigo);
+                cargarClientes();
                 cmbClienteExistente.setValue(codigo);
             }
             if (enEdicion == null) arriendoDAO.agregarArriendo(a);
             else arriendoDAO.actualizarArriendo(a);
             recargar();
-        } catch (RuntimeException e) {
-            mostrarError(e);
-        }
+        } catch (RuntimeException e) { mostrarError(e); }
     }
-
     private Arriendo seleccionado() {
         Arriendo a = tblArriendos.getSelectionModel().getSelectedItem();
         if (a == null) new Alert(Alert.AlertType.WARNING, "Seleccione un arriendo.").showAndWait();
         return a;
     }
 
-    @FXML
-    private void modificar() {
+    @FXML private void modificar() {
         Arriendo a = seleccionado();
         if (a == null) return;
         enEdicion = a;
         cmbClienteExistente.setValue(a.getCliente().getCodigoCliente());
-        seleccionarCliente();
         txtCodigoArriendo.setEditable(false);
         txtCodigoArriendo.setText(a.getCodigoArriendo());
         txtPatente.setText(a.getPatente());
@@ -178,8 +148,7 @@ public class ArriendoController {
         btnRegistrar.setText("Guardar cambios");
     }
 
-    @FXML
-    private void eliminar() {
+    @FXML private void eliminar() {
         Arriendo a = seleccionado();
         if (a == null) return;
         Alert aviso = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar " + a.getCodigoArriendo() + "?");
@@ -187,13 +156,10 @@ public class ArriendoController {
         try {
             arriendoDAO.eliminarArriendo(a.getCodigoArriendo());
             recargar();
-        } catch (RuntimeException e) {
-            mostrarError(e);
-        }
+        } catch (RuntimeException e) { mostrarError(e); }
     }
 
-    @FXML
-    private void avanzarEstado() {
+    @FXML private void avanzarEstado() {
         Arriendo a = seleccionado();
         if (a == null) return;
         try {
@@ -201,11 +167,8 @@ public class ArriendoController {
             gestion.avanzarEstado(actual);
             arriendoDAO.actualizarArriendo(actual);
             recargar();
-        } catch (RuntimeException e) {
-            mostrarError(e);
-        }
+        } catch (RuntimeException e) { mostrarError(e); }
     }
-
     private void limpiarVehiculo() {
         txtCantidadPuertas.clear();
         txtCapacidadCarga.clear();
@@ -213,12 +176,11 @@ public class ArriendoController {
         cmbTraccion.setValue(null);
     }
 
-    @FXML
-    private void limpiar() {
+    @FXML private void limpiar() {
         enEdicion = null;
         btnRegistrar.setText("Registrar");
-        cmbClienteExistente.setValue("Nuevo cliente");
-        seleccionarCliente();
+        if (NUEVO_CLIENTE.equals(cmbClienteExistente.getValue())) seleccionarCliente();
+        else cmbClienteExistente.setValue(NUEVO_CLIENTE);
         txtCodigoArriendo.setEditable(true);
         txtCodigoArriendo.clear();
         txtPatente.clear();
@@ -226,12 +188,10 @@ public class ArriendoController {
         txtValorDiario.clear();
         limpiarVehiculo();
         cmbTipoVehiculo.setValue(null);
-        seleccionarTipo();
         txtEstado.setText("Reservado");
         lblTotal.setText("0");
         tblArriendos.getSelectionModel().clearSelection();
     }
-
     private void mostrarError(RuntimeException e) {
         String mensaje = e.getMessage();
         if (e instanceof NumberFormatException) mensaje = "Ingrese números enteros válidos.";
