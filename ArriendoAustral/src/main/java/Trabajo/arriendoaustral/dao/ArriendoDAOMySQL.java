@@ -34,7 +34,7 @@ public class ArriendoDAOMySQL implements ArriendoDAO {
 
     // Agregar arriendo
     @Override
-    public void agregarArriendo(Arriendo a) {
+    public void agregarArriendo(Arriendo arriendo) {
 
         String agregar = "INSERT INTO arriendo (codigo_cliente, patente, "
                 + "cantidad_dias, valor_diario, estado, tipo_vehiculo, "
@@ -44,7 +44,8 @@ public class ArriendoDAOMySQL implements ArriendoDAO {
         try (Connection con = ConexionBD.getConnection();
              PreparedStatement ps = con.prepareStatement(agregar)) {
 
-            asignarDatos(ps, a);
+            
+            asignarDatos(ps, arriendo);
 
             ps.executeUpdate();
 
