@@ -41,6 +41,9 @@ public class ArriendoCamioneta extends Arriendo {
         this.capacidadCarga = capacidadCarga;
     }
 
+
+        // sobre escritura de metodos
+    // recibe su propia implementacion definido a partir de la interfaz
     @Override
     public int calcularTotal() {
         int valorDiario = getValorDiario();
